@@ -60,3 +60,11 @@ code{background:#F1F5F9;border-radius:6px;padding:1px 6px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.bad{background:var(--bad)}
 .foot{text-align:center;color:var(--ink3);font-size:12px;padding:0 0 calc(20px + env(safe-area-inset-bottom))}
+
+.help ol{padding-left:20px;margin:0 0 12px;color:var(--ink2);font-size:14px}
+.help li{margin:6px 0}
+.in-banner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-140%);transition:transform .3s;z-index:60;display:flex;gap:12px;align-items:center;width:min(94vw,500px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 12px 40px rgba(15,23,42,.25)}
+.in-banner.show{transform:translate(-50%,0)}
+.in-banner img{border-radius:9px;flex:none}
+.in-banner b{display:block;font-size:14px}
+.in-banner span{font-size:14px;color:var(--ink2)}

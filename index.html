@@ -74,13 +74,31 @@
     <div id="kids"></div>
     <button class="btn primary block" id="goAdd" type="button">＋ 자녀 등록하기</button>
     <button class="btn block" id="installBtn" type="button" hidden>홈 화면에 앱 설치</button>
+    <details class="help" id="bannerTipAndroid" hidden>
+      <summary>🔔 알림이 화면 위에 배너로 안 뜰 때 (갤럭시)</summary>
+      <ol>
+        <li><b>홈 화면에 앱을 설치했다면</b>: 설정 › 애플리케이션 › <b>자습알리미</b> › 알림 › 알림 카테고리를 눌러 <b>‘소리 및 팝업’</b>(또는 ‘팝업으로 표시’ 켜기)</li>
+        <li><b>Chrome에서 바로 쓰는 경우</b>: 설정 › 애플리케이션 › <b>Chrome</b> › 알림 › 알림 카테고리 › ‘사이트’ 아래 <b>이 앱 주소</b> › <b>‘소리 및 팝업’</b></li>
+        <li>설정 › 알림 › <b>알림 팝업 스타일</b>이 ‘간략히’면 고른 앱만 팝업이 뜹니다 → <b>‘자세히’</b>로 바꾸거나 목록에 자습알리미/Chrome 추가</li>
+        <li><b>방해 금지</b>가 켜져 있으면 배너가 뜨지 않습니다</li>
+        <li>바꾼 뒤 자녀 카드의 ‘테스트 알림’을 누르고 <b>바로 홈 화면으로 나가세요</b>. 10초 뒤 배너로 뜨면 성공</li>
+      </ol>
+    </details>
+    <details class="help" id="bannerTipIOS" hidden>
+      <summary>🔔 알림이 배너로 안 뜰 때 (아이폰)</summary>
+      <ol>
+        <li>설정 › 알림 › <b>자습알리미</b> › 알림 허용 켜기, 잠금 화면·알림 센터·<b>배너</b> 모두 체크</li>
+        <li>배너 스타일을 <b>‘지속적’</b>으로 하면 직접 넘길 때까지 화면에 남습니다</li>
+        <li>집중 모드(방해 금지·수면)가 켜져 있으면 배너가 뜨지 않습니다</li>
+      </ol>
+    </details>
     <details class="help">
       <summary>알림이 오지 않을 때</summary>
       <ul>
         <li>휴대폰이 <b>방해 금지·수면 모드</b>면 알림이 조용히 쌓입니다.</li>
         <li>아이폰: <b>설정 › 알림 › 자습알리미</b>에서 알림 허용이 켜져 있는지 확인하세요.</li>
         <li>안드로이드: 앱 아이콘을 길게 눌러 <b>앱 정보 › 알림</b>이 켜져 있는지, 배터리 최적화로 막혀 있지 않은지 확인하세요.</li>
-        <li>‘테스트 알림’을 눌러 바로 도착하는지 확인할 수 있습니다.</li>
+        <li>‘테스트 알림’을 누르면 10초 뒤 도착합니다. 그 사이 홈 화면으로 나가 확인하세요.</li>
         <li>그래도 안 되면 ‘이 휴대폰 알림 끄기’ 후 담임 선생님께 새 등록코드를 받아 다시 등록하세요.</li>
       </ul>
     </details>
@@ -107,6 +125,7 @@
   </section>
 </main>
 
+<div class="in-banner" id="inBanner" role="alert"><img src="icons/icon-192.png" alt="" width="36" height="36"><div><b></b><span></span></div></div>
 <div class="toast" id="toast" role="status"></div>
 <footer class="foot" id="foot"></footer>
 

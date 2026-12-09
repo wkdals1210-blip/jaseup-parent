@@ -1,6 +1,6 @@
 /* 학부모 앱 서비스워커: 푸시 알림 받기(Firebase) + 앱 화면 오프라인 보관
  * 파일을 고친 뒤에는 아래 CACHE 이름의 숫자를 올려야 휴대폰이 새 파일을 받습니다. */
-var CACHE = 'jaseup-parent-1.7.0';
+var CACHE = 'jaseup-parent-1.7.2';
 var SHELL = ['./', 'index.html', 'app.js', 'style.css', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
 
 importScripts('config.js');

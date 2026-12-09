@@ -3,7 +3,7 @@
  */
 (function () {
   'use strict';
-  var VERSION = '1.7.0';
+  var VERSION = '1.7.2';
   var C = self.JASEUP_CONFIG || {};
   var STORE_KEY = 'jaseup_parent_v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -31,6 +31,13 @@
   function toast(msg, bad) { var t = $('toast'); t.textContent = msg; t.className = 'toast show' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(function () { t.className = 'toast'; }, 3500); }
   function fmtMin(m) { m = Number(m) || 0; var h = Math.floor(m / 60), r = m % 60; return h ? h + '시간 ' + (r ? r + '분' : '') : r + '분'; }
   function dayLabel(d) { var x = new Date(d + 'T00:00:00+09:00'); return (x.getMonth() + 1) + '/' + x.getDate() + ' (' + '일월화수목금토'.charAt(x.getDay()) + ')'; }
+  // 앱을 보고 있을 때 온 알림: 화면 위에 배너
+  var bannerT = null;
+  function banner(title, body) {
+    var b = $('inBanner'); b.querySelector('b').textContent = title; b.querySelector('span').textContent = body;
+    b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(function () { b.classList.remove('show'); }, 6000);
+    if (navigator.vibrate) try { navigator.vibrate([200, 100, 200]); } catch (e) {}
+  }
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   /* ───── 학교 서버(Apps Script) 호출 ───── */
@@ -56,8 +63,8 @@
       // 앱을 보고 있을 때 온 알림: 시스템 알림으로도 띄우고 화면을 새로 고침
       messaging.onMessage(function (p) {
         var n = p.notification || {};
-        toast(n.body || '새 알림');
-        if (swReg && Notification.permission === 'granted') swReg.showNotification(n.title || C.appName || '자습알리미', { body: n.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-72.png', data: { url: './' } }).catch(function () {});
+        banner(n.title || C.appName || '자습알리미', n.body || '새 알림');
+        if (swReg && Notification.permission === 'granted') swReg.showNotification(n.title || C.appName || '자습알리미', { body: n.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-72.png', tag: 'jaseup-fg-' + Date.now(), renotify: true, vibrate: [200, 100, 200, 100, 300], data: { url: './' } }).catch(function () {});
         refreshAll(true);
       });
       return true;
@@ -179,6 +186,7 @@
     show('s-home');
     var perm = ('Notification' in window) ? Notification.permission : 'denied';
     $('permBad').hidden = perm === 'granted';
+    $('bannerTipAndroid').hidden = !isAndroid; $('bannerTipIOS').hidden = !isIOS;
     $('permBad').textContent = perm === 'granted' ? '' : '⚠️ ' + permHelp().replace(' 다시 눌러 주세요.', ' 앱을 다시 열어 주세요.');
     var box = $('kids');
     if (!store.children.length) { box.innerHTML = '<div class="card empty"><div class="big-ic">🔔</div>등록된 자녀가 없습니다.<br>담임 선생님께 받은 등록코드로 등록해 주세요.</div>'; return; }
@@ -212,7 +220,8 @@
     var t = e.target.closest('[data-test]'), o = e.target.closest('[data-off]');
     if (t) {
       var c = child(t.getAttribute('data-test')); t.disabled = true;
-      api({ a: 'test', device: c.device, key: c.key }).then(function (r) { toast(r.message); }).catch(function (er) { toast(er.message, true); }).then(function () { t.disabled = false; });
+      toast('10초 뒤에 테스트 알림이 옵니다. 지금 홈 화면으로 나가서 배너로 뜨는지 확인하세요.');
+      api({ a: 'test', device: c.device, key: c.key, delay: true }).catch(function (er) { toast(er.message, true); }).then(function () { t.disabled = false; });
     }
     if (o) {
       var c2 = child(o.getAttribute('data-off')), s = status[c2.device], name = c2.nick || c2.label || '이 자녀';
