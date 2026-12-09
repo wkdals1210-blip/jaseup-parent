@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자습알리미 · 학부모</title>
+<meta name="theme-color" content="#0F2A4A">
+<meta name="description" content="자녀의 자습실 입실·퇴실 알림">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="자습알리미">
+<meta name="format-detection" content="telephone=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon-192.png" alt="" width="34" height="34"><span id="appName">자습알리미</span></div>
+  <span class="sub">학부모</span>
+</header>
+
+<main>
+  <!-- 설정 안 됨 (학교 담당자용) -->
+  <section class="screen" id="s-config" hidden>
+    <div class="card warn">
+      <h2>설정이 필요합니다</h2>
+      <p>학교 담당 선생님이 <code>config.js</code>에 Apps Script 주소와 Firebase 값을 넣어야 앱을 쓸 수 있습니다.</p>
+      <p class="muted small" id="configMissing"></p>
+    </div>
+  </section>
+
+  <!-- 카카오톡 등 앱 안의 브라우저 -->
+  <section class="screen" id="s-inapp" hidden>
+    <div class="card">
+      <div class="big-ic">🌐</div>
+      <h2>다른 브라우저로 열어 주세요</h2>
+      <p id="inappText">카카오톡·네이버 앱 안에서 열린 화면에서는 알림을 받을 수 없습니다.</p>
+      <button class="btn primary block" id="openExternal" type="button">기본 브라우저로 열기</button>
+      <button class="btn block" id="copyUrl" type="button">주소 복사</button>
+      <p class="muted small" id="inappHint"></p>
+    </div>
+  </section>
+
+  <!-- 아이폰: 홈 화면에 추가 안내 -->
+  <section class="screen" id="s-install" hidden>
+    <div class="card">
+      <div class="big-ic">📲</div>
+      <h2>먼저 홈 화면에 추가해 주세요</h2>
+      <p>아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있습니다.</p>
+      <ol class="steps">
+        <li><b>Safari</b>에서 이 페이지를 엽니다 <span class="muted">(다른 앱 안이라면 Safari로 열기)</span></li>
+        <li>아래쪽(또는 위쪽)의 공유 버튼 <span class="share-ic" aria-label="공유"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> 을 누릅니다</li>
+        <li>메뉴를 올려 <b>홈 화면에 추가</b>를 누르고, 오른쪽 위 <b>추가</b></li>
+        <li>홈 화면에 생긴 <b>자습알리미</b> 아이콘으로 다시 엽니다</li>
+      </ol>
+      <div class="note" id="iosOld" hidden>⚠️ 이 아이폰은 iOS <span id="iosVer"></span>입니다. 알림을 받으려면 <b>설정 › 일반 › 소프트웨어 업데이트</b>에서 iOS 16.4 이상으로 업데이트해 주세요.</div>
+    </div>
+  </section>
+
+  <!-- 알림을 지원하지 않는 기기 -->
+  <section class="screen" id="s-unsupported" hidden>
+    <div class="card warn">
+      <h2>이 브라우저는 알림을 지원하지 않습니다</h2>
+      <p id="unsupportedText">안드로이드는 Chrome, 아이폰은 Safari(iOS 16.4 이상)에서 열어 주세요.</p>
+    </div>
+  </section>
+
+  <!-- 홈: 등록된 자녀 -->
+  <section class="screen" id="s-home" hidden>
+    <div class="note bad" id="permBad" hidden></div>
+    <div id="kids"></div>
+    <button class="btn primary block" id="goAdd" type="button">＋ 자녀 등록하기</button>
+    <button class="btn block" id="installBtn" type="button" hidden>홈 화면에 앱 설치</button>
+    <details class="help">
+      <summary>알림이 오지 않을 때</summary>
+      <ul>
+        <li>휴대폰이 <b>방해 금지·수면 모드</b>면 알림이 조용히 쌓입니다.</li>
+        <li>아이폰: <b>설정 › 알림 › 자습알리미</b>에서 알림 허용이 켜져 있는지 확인하세요.</li>
+        <li>안드로이드: 앱 아이콘을 길게 눌러 <b>앱 정보 › 알림</b>이 켜져 있는지, 배터리 최적화로 막혀 있지 않은지 확인하세요.</li>
+        <li>‘테스트 알림’을 눌러 바로 도착하는지 확인할 수 있습니다.</li>
+        <li>그래도 안 되면 ‘이 휴대폰 알림 끄기’ 후 담임 선생님께 새 등록코드를 받아 다시 등록하세요.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 등록코드 입력 -->
+  <section class="screen" id="s-add" hidden>
+    <form class="card" id="addForm" autocomplete="off">
+      <h2>자녀 등록</h2>
+      <p>담임 선생님께 받은 안내문의 <b>등록코드 8자리</b>를 입력하세요.</p>
+      <label class="lbl" for="code">등록코드</label>
+      <input class="code-in" id="code" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABCD-2345" required>
+      <label class="lbl" for="nick">이 휴대폰에서 부를 이름 <span class="muted">(선택 · 학교로 보내지 않음)</span></label>
+      <input class="txt-in" id="nick" maxlength="12" placeholder="예: 첫째">
+      <div class="err" id="addErr" role="alert"></div>
+      <button class="btn primary block" id="addBtn" type="submit">알림 허용하고 등록</button>
+      <button class="btn block" id="cancelAdd" type="button">취소</button>
+      <p class="muted small">다음 화면에서 <b>알림 허용</b>을 꼭 눌러 주세요. 이름·전화번호는 받지 않습니다.</p>
+    </form>
+  </section>
+
+  <section class="screen" id="s-loading">
+    <div class="loading"><div class="spin"></div>불러오는 중…</div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+<footer class="foot" id="foot"></footer>
+
+<script src="config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
